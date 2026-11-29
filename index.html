@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@spot zaboudja — Messages Anonymes</title>
+  <!-- مكتبة تحويل الرسائل إلى صور ستوري -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --gradient: linear-gradient(135deg, #ec1187 0%, #ff8d10 100%);
+      --card-bg: #ffffff;
+      --text-main: #18181b;
+      --text-muted: #71717a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--gradient);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      color: var(--text-main);
+    }
+
+    .top-nav {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .brand-badge {
+      background: rgba(0, 0, 0, 0.25);
+      color: #fff;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .admin-toggle-btn {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .ngl-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 1.1rem 1.35rem;
+      background: #ffffff;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--gradient);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .user-info h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #111;
+    }
+
+    .user-info p {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #444;
+    }
+
+    .card-body {
+      background-image: linear-gradient(180deg, #ffe3ec 0%, #ffedd8 100%);
+      padding: 1.25rem 1.35rem 1.5rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      border: none;
+      background: transparent;
+      resize: none;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #18181b;
+      outline: none;
+    }
+
+    textarea::placeholder {
+      color: rgba(24, 24, 27, 0.4);
+    }
+
+    .photo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed rgba(0, 0, 0, 0.15);
+    }
+
+    .photo-upload-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: #ffffff;
+      color: #ec1187;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    #photoInput {
+      display: none;
+    }
+
+    .dice-btn {
+      background: rgba(255, 255, 255, 0.85);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .preview-container {
+      margin-top: 0.85rem;
+      position: relative;
+      display: none;
+    }
+
+    .preview-container img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 2px solid #fff;
+    }
+
+    .remove-photo {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .action-area {
+      width: 100%;
+      max-width: 440px;
+      margin-top: 1.15rem;
+      text-align: center;
+    }
+
+    .anonymous-note {
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .send-btn {
+      width: 100%;
+      background: #09090b;
+      color: #ffffff;
+      border: none;
+      padding: 1.05rem;
+      border-radius: 999px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .sent-banner {
+      display: none;
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 24px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .sent-banner h2 {
+      font-size: 1.4rem;
+      margin: 0.5rem 0;
+    }
+
+    .sent-banner p {
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Admin Inbox */
+    .admin-panel {
+      display: none;
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      max-height: 84vh;
+      overflow-y: auto;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #e4e4e7;
+    }
+
+    .msg-item {
+      background: #f4f4f5;
+      border-radius: 18px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .msg-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .story-btn {
+      background: #dcfce7;
+      color: #15803d;
+      border: none;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .delete-msg-btn {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* بطاقة التصدير لستوري إنستغرام */
+    .story-card-export {
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .story-card-top {
+      background: var(--gradient);
+      color: #ffffff;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .story-card-content {
+      padding: 18px 16px;
+      background: #ffffff;
+    }
+
+    .msg-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #111;
+      white-space: pre-wrap;
+      text-align: center;
+    }
+
+    .msg-photo {
+      width: 100%;
+      border-radius: 12px;
+      margin-top: 10px;
+      max-height: 300px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 2rem 0;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-nav">
+    <span class="brand-badge">@spot zaboudja</span>
+    <button class="admin-toggle-btn" id="toggleAdminBtn">🔒 Admin Inbox (<span id="msgCount">0</span>)</button>
+  </div>
+
+  <!-- الواجهة العامة للمرسلين -->
+  <div id="publicView" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+    <div class="ngl-card">
+      <div class="card-header">
+        <div class="avatar">SZ</div>
+        <div class="user-info">
+          <h1>@spot zaboudja</h1>
+          <p>envoie-moi des messages et photos anonymes !</p>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <textarea id="messageInput" placeholder="écris ton spot ou message anonyme ici..."></textarea>
+
+        <div class="preview-container" id="previewContainer">
+          <img id="photoPreview" src="" alt="Aperçu photo" />
+          <button type="button" class="remove-photo" id="removePhotoBtn">✕</button>
+        </div>
+
+        <div class="photo-bar">
+          <label for="photoInput" class="photo-upload-label">
+            📷 Ajouter une photo
+          </label>
+          <input type="file" id="photoInput" accept="image/*" />
+          <button type="button" class="dice-btn" id="randomPromptBtn" title="Idée aléatoire">🎲</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-area">
+      <div class="anonymous-note">🔒 Q&A 100% anonyme</div>
+      <button class="send-btn" id="sendBtn">Envoyer !</button>
+    </div>
+  </div>
+
+  <!-- شاشة تأكيد الإرسال -->
+  <div class="sent-banner" id="sentBanner">
+    <div style="font-size: 3rem;">✅</div>
+    <h2>Envoyé à spot zaboudja !</h2>
+    <p>Ton message et ta photo ont bien été transmis anonymement.</p>
+    <button class="send-btn" id="sendAnotherBtn">Envoyer un autre message</button>
+  </div>
+
+  <!-- لوحة الأدمن -->
+  <div class="admin-panel" id="adminPanel">
+    <div class="admin-header">
+      <h2>📥 Inbox — spot zaboudja</h2>
+    </div>
+    <div id="inboxList"></div>
+  </div>
+
+  <!-- ربط Firebase Firestore -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      deleteDoc,
+      doc,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // ⚠️ ضع هنا إعدادات مشروع Firebase الخاص بك (شرحها في الأسفل)
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const ADMIN_PASS = "zaboudja2026"; // كلمة مرور الأدمن
+
+    // تفعيل Firebase أو العمل محلياً تلقائياً إذا لم تضع المفاتيح بعد
+    const isFirebaseConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY";
+    let db = null;
+    if (isFirebaseConfigured) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    }
+
+    const randomIdeas = [
+      "J'ai vu quelqu'un de trop stylé aujourd'hui à...",
+      "Avoue ton crush secret à Zaboudja 👀",
+      "Voici une photo prise en cachette 📸",
+      "Le meilleur spot pour se poser ici c'est...",
+      "Qui était la personne avec la veste noire tout à l'heure ?"
+    ];
+
+    let selectedPhotoBase64 = null;
+    let isAdminUnlocked = false;
+    let cachedMessages = [];
+
+    const messageInput = document.getElementById("messageInput");
+    const photoInput = document.getElementById("photoInput");
+    const previewContainer = document.getElementById("previewContainer");
+    const photoPreview = document.getElementById("photoPreview");
+    const removePhotoBtn = document.getElementById("removePhotoBtn");
+    const sendBtn = document.getElementById("sendBtn");
+    const publicView = document.getElementById("publicView");
+    const sentBanner = document.getElementById("sentBanner");
+    const adminPanel = document.getElementById("adminPanel");
+    const toggleAdminBtn = document.getElementById("toggleAdminBtn");
+    const inboxList = document.getElementById("inboxList");
+    const msgCount = document.getElementById("msgCount");
+
+    // ضغط الصورة لتصبح خفيفة وسريعة الحفظ
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxWidth = 720;
+          const scale = Math.min(1, maxWidth / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          selectedPhotoBase64 = canvas.toDataURL("image/jpeg", 0.7);
+          photoPreview.src = selectedPhotoBase64;
+          previewContainer.style.display = "block";
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removePhotoBtn.addEventListener("click", () => {
+      selectedPhotoBase64 = null;
+      photoInput.value = "";
+      previewContainer.style.display = "none";
+    });
+
+    document.getElementById("randomPromptBtn").addEventListener("click", () => {
+      messageInput.value = randomIdeas[Math.floor(Math.random() * randomIdeas.length)];
+    });
+
+    // إرسال الرسالة والصورة
+    sendBtn.addEventListener("click", async () => {
+      const text = messageInput.value.trim();
+      if (!text && !selectedPhotoBase64) {
+        alert("Écris un message ou ajoute une photo avant d'envoyer !");
+        return;
+      }
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Envoi en cours...";
+
+      const dateStr = new Date().toLocaleString("fr-FR", {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      try {
+        if (isFirebaseConfigured) {
+          await addDoc(collection(db, "messages"), {
+            text: text,
+            photo: selectedPhotoBase64 || null,
+            date: dateStr,
+            createdAt: serverTimestamp()
+          });
+        } else {
+          // حفظ محلي احتياطي قبل ربط Firebase
+          const local = JSON.parse(localStorage.getItem("spot_zaboudja_local") || "[]");
+          local.unshift({ id: String(Date.now()), text, photo: selectedPhotoBase64, date: dateStr });
+          localStorage.setItem("spot_zaboudja_local", JSON.stringify(local));
+          loadLocalMessages();
+        }
+
+        messageInput.value = "";
+        selectedPhotoBase64 = null;
+        photoInput.value = "";
+        previewContainer.style.display = "none";
+        publicView.style.display = "none";
+        sentBanner.style.display = "block";
+      } catch (err) {
+        alert("Erreur lors de l'envoi : " + err.message);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Envoyer !";
+      }
+    });
+
+    document.getElementById("sendAnotherBtn").addEventListener("click", () => {
+      sentBanner.style.display = "none";
+      publicView.style.display = "flex";
+    });
+
+    // الاستماع الفوري للرسائل الجديدة
+    if (isFirebaseConfigured) {
+      const q = query(collection(db, "messages"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        cachedMessages = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        msgCount.textContent = cachedMessages.length;
+        if (adminPanel.style.display === "block") renderInbox();
+      });
+    } else {
+      loadLocalMessages();
+    }
+
+    function loadLocalMessages() {
+      cachedMessages = JSON.parse(localStorage.getItem("spot_zaboudja_local") || "[]");
+      msgCount.textContent = cachedMessages.length;
+      if (adminPanel.style.display === "block") renderInbox();
+    }
+
+    // فتح/إغلاق لوحة الأدمن
+    toggleAdminBtn.addEventListener("click", () => {
+      if (adminPanel.style.display === "block") {
+        adminPanel.style.display = "none";
+        publicView.style.display = "flex";
+        toggleAdminBtn.innerHTML = `🔒 Admin Inbox (<span id="msgCount">${cachedMessages.length}</span>)`;
+        return;
+      }
+
+      if (!isAdminUnlocked) {
+        const entered = prompt("Mot de passe Admin :");
+        if (entered !== ADMIN_PASS) {
+          alert("Mot de passe incorrect.");
+          return;
+        }
+        isAdminUnlocked = true;
+      }
+
+      sentBanner.style.display = "none";
+      publicView.style.display = "none";
+      adminPanel.style.display = "block";
+      toggleAdminBtn.textContent = "← Retour au site";
+      renderInbox();
+    });
+
+    function renderInbox() {
+      if (cachedMessages.length === 0) {
+        inboxList.innerHTML = `<div class="empty-state">Aucun message ou photo reçu pour l'instant.</div>`;
+        return;
+      }
+
+      inboxList.innerHTML = cachedMessages.map(msg => `
+        <div class="msg-item">
+          <div class="msg-meta">
+            <span>🕒 ${msg.date || ""}</span>
+            <div class="action-btns">
+              <button class="story-btn" onclick="downloadAsStory('${msg.id}')">📲 Story</button>
+              <button class="delete-msg-btn" onclick="deleteMessage('${msg.id}')">Supprimer</button>
+            </div>
+          </div>
+
+          <div class="story-card-export" id="export-${msg.id}">
+            <div class="story-card-top">@spot zaboudja — Message Anonyme</div>
+            <div class="story-card-content">
+              ${msg.text ? `<div class="msg-text">${escapeHTML(msg.text)}</div>` : ""}
+              ${msg.photo ? `<img class="msg-photo" src="${msg.photo}" alt="Photo anonyme" />` : ""}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // تحميل البطاقة كصورة PNG للستوري
+    window.downloadAsStory = function(id) {
+      const element = document.getElementById(`export-${id}`);
+      html2canvas(element, { scale: 2, useCORS: true }).then(canvas => {
+        const link = document.createElement("a");
+        link.download = `spot-zaboudja-${id}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+    };
+
+    // حذف رسالة
+    window.deleteMessage = async function(id) {
+      if (!confirm("Supprimer ce message ?")) return;
+      if (isFirebaseConfigured) {
+        await deleteDoc(doc(db, "messages", id));
+      } else {
+        const updated = cachedMessages.filter(m => m.id !== id);
+        localStorage.setItem("spot_zaboudja_local", JSON.stringify(updated));
+        loadLocalMessages();
+      }
+    };
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[tag]));
+    }
+  </script>
+</body>
+</html>
